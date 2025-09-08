@@ -1,0 +1,23 @@
+name: JPX ETL (API)
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-5"  # 平日18:30 JST
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r etl/requirements.txt
+      - name: Ingest via Supabase API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}  # service_role
+          BUCKET: jpx
+          PREFIX: raw/2025/09
+        run: python etl/ingest_api.py
